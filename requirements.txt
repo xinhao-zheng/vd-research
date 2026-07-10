@@ -1,0 +1,2 @@
+# Pandoc and XeLaTeX are system dependencies; see README.md.
+PyMuPDF==1.27.2

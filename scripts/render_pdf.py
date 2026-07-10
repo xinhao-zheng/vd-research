@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
-"""Render a vd-research markdown document to brand LaTeX + PDF. See README.md.
+"""Render a vd-research Markdown artifact as project LaTeX and PDF.
 
 Pipeline: strip YAML front matter, lift the first H1 to a title block, convert
-the body with pandoc into a standalone LaTeX file under latex/, then compile it
-with XeLaTeX (ctexart, CJK-safe) to a PDF. Translation/prose are never machine
-generated here — this stage only typesets text the agent already wrote.
+the body with Pandoc into a standalone LaTeX file under latex/, then compile it
+with XeLaTeX (ctexart, CJK-safe). This stage neither generates nor revises prose;
+it changes presentation only. See README.md.
 """
+
 from __future__ import annotations
 
 import argparse
-import re
 import subprocess
 import sys
 import tempfile
@@ -19,9 +19,12 @@ from config import DIR_LATEX, ROOT
 
 HEADER = Path(__file__).resolve().parent / "vd-latex-header.tex"
 AUX_EXTS = (".aux", ".log", ".out", ".toc", ".fls", ".fdb_latexmk", ".synctex.gz")
+LATEX_PASSES = 2
 
 
 def split_front_matter(text: str) -> tuple[dict, str]:
+    """Split simple front matter from the Markdown body."""
+
     meta: dict[str, str] = {}
     body = text
     if text.startswith("---"):
@@ -47,6 +50,8 @@ def lift_title(body: str) -> tuple[str, str]:
 
 
 def build_date_line(meta: dict) -> str:
+    """Build the title-block date line from document metadata."""
+
     parts: list[str] = []
     if meta.get("window"):
         parts.append(meta["window"])
@@ -59,14 +64,20 @@ def build_date_line(meta: dict) -> str:
 
 
 def yaml_escape(value: str) -> str:
+    """Escape a scalar for the generated double-quoted YAML value."""
+
     return value.replace("\\", "\\\\").replace('"', '\\"')
 
 
 def slug_of(path: Path) -> str:
+    """Use the input filename stem as the output artifact slug."""
+
     return path.stem
 
 
 def render(md_path: Path, *, keep_aux: bool = False) -> Path:
+    """Render one Markdown artifact and return its compiled PDF path."""
+
     text = md_path.read_text(encoding="utf-8")
     meta, body = split_front_matter(text)
     title, body = lift_title(body)
@@ -94,28 +105,41 @@ def render(md_path: Path, *, keep_aux: bool = False) -> Path:
             f"--metadata-file={meta_yaml}",
             "--standalone",
             "--wrap=preserve",
-            "-V", "documentclass=ctexart",
-            "-V", "classoption=12pt",
-            "-V", "geometry:margin=2.4cm",
-            "-H", str(HEADER),
-            "-o", str(tex_path),
+            "-V",
+            "documentclass=ctexart",
+            "-V",
+            "classoption=12pt",
+            "-V",
+            "geometry:margin=2.4cm",
+            "-H",
+            str(HEADER),
+            "-o",
+            str(tex_path),
         ]
-        run = subprocess.run(pandoc_cmd, capture_output=True, text=True, encoding="utf-8")
+        run = subprocess.run(
+            pandoc_cmd, capture_output=True, text=True, encoding="utf-8"
+        )
         if run.returncode != 0:
             sys.stderr.write(run.stderr)
             raise SystemExit(f"pandoc failed for {md_path.name}")
 
-    # Compile twice for headers/refs; run from latex/ so figures/ resolves.
-    for _ in range(2):
+    # The second pass resolves headers and references; latex/ anchors figure paths.
+    for _ in range(LATEX_PASSES):
         comp = subprocess.run(
             ["xelatex", "-interaction=nonstopmode", "-halt-on-error", f"{slug}.tex"],
-            cwd=DIR_LATEX, capture_output=True, text=True, encoding="utf-8", errors="replace",
+            cwd=DIR_LATEX,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
         )
         if comp.returncode != 0:
-            log = (DIR_LATEX / f"{slug}.log")
+            log = DIR_LATEX / f"{slug}.log"
             tail = ""
             if log.exists():
-                tail = "\n".join(log.read_text(encoding="utf-8", errors="replace").splitlines()[-30:])
+                tail = "\n".join(
+                    log.read_text(encoding="utf-8", errors="replace").splitlines()[-30:]
+                )
             sys.stderr.write(tail + "\n")
             raise SystemExit(f"xelatex failed for {slug}.tex — see {log}")
 
@@ -133,11 +157,19 @@ def render(md_path: Path, *, keep_aux: bool = False) -> Path:
 
 
 def main() -> None:
+    """Parse CLI inputs and render each Markdown artifact in order."""
+
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
-    parser = argparse.ArgumentParser(description="Render a vd-research .md to brand LaTeX + PDF")
-    parser.add_argument("inputs", nargs="+", help="markdown file(s): essay, synthesis, summary")
-    parser.add_argument("--keep-aux", action="store_true", help="keep .aux/.log build files")
+    parser = argparse.ArgumentParser(
+        description="Render a vd-research .md as LaTeX and PDF"
+    )
+    parser.add_argument(
+        "inputs", nargs="+", help="markdown file(s): essay, synthesis, summary"
+    )
+    parser.add_argument(
+        "--keep-aux", action="store_true", help="keep .aux/.log build files"
+    )
     args = parser.parse_args()
     for raw in args.inputs:
         p = Path(raw)

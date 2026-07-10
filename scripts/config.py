@@ -1,12 +1,17 @@
 # -*- coding: utf-8 -*-
-"""Path constants for vd-research (Vertex Dimension). See README.md."""
+"""Define the filesystem contract shared by the vd-research pipeline.
+
+The module derives paths only; it creates no files or directories. See README.md.
+"""
+
 from __future__ import annotations
 
 from pathlib import Path
 
-# config.py lives in scripts/; the corpus dirs sit one level up, at the repo root.
+# Repository root. Every corpus path derives from this anchor.
 ROOT = Path(__file__).resolve().parent.parent
 
+# Corpus layers.
 DIR_SOURCE = ROOT / "source-pdfs"
 DIR_BILINGUAL = ROOT / "bilingual-transcripts"
 DIR_SUMMARIES = ROOT / "report-summaries"
@@ -16,6 +21,7 @@ DIR_FIGURES = ROOT / "figures"
 DIR_LATEX = ROOT / "latex"
 DIR_EXTRACT_CACHE = ROOT / ".extract-cache"
 
+# Named synthesis artifacts.
 FILE_ALL_INDEX = DIR_SYNTHESIS / "all-reports-index.md"
 FILE_CROSS_AUDIT = DIR_SYNTHESIS / "cross-report-audit.md"
 FILE_ROLLING_PREFIX = "rolling-window-"
