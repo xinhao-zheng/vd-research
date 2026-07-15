@@ -3,7 +3,7 @@
 
 This stage supplies structure, not interpretation: extracted source text remains
 page-aligned; translation and summary remain agent-authored. See README.md and
-cursor-skills/vd-report-ingest/logic.md.
+portable-agent-skills/vd-report-ingest/logic.md.
 """
 
 from __future__ import annotations
