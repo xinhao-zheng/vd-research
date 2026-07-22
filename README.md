@@ -38,6 +38,7 @@ transcript        → falsifiable per-report summary   (one digest per report ·
 summaries         → chronological index              (timestamped · 带时间戳)
 index + summaries → cross-report synthesis           (agreement, conflict, falsifier · 一致/冲突/证伪)
 synthesis         → public essay                      (on request · 按需)
+latest essay      → article header figure             (on request · saved to figures/ · 按需生成头图)
 essay / synthesis → brand LaTeX + PDF                 (on request · 按需排版)
 ```
 
@@ -53,6 +54,7 @@ diff。
 ```
 vd-research/
 ├── README.md                 # this file · 本文件
+├── vd-research-workflow-prompts.md  # operator workflow prompts · 工作流调用提示
 ├── .gitignore
 ├── scripts/                  # the pipeline, one module per stage · 流水线，每阶段一模块
 │   ├── config.py             # path constants — single source of truth · 路径常量
@@ -72,6 +74,7 @@ vd-research/
 
 | Path | Role |
 |------|------|
+| `vd-research-workflow-prompts.md` | Operator prompts: ingest → synthesis/essay → header image · 调用提示：入库 → 综合/文稿 → 头图 |
 | `scripts/` | The pipeline — one module per stage, all paths via `config.py` · 流水线，每阶段一模块 |
 | `source-pdfs/` | Inputs, untouched originals · 输入，原件不改 |
 | `bilingual-transcripts/` | Verbatim text, EN/ZH, page-marked · 逐字双语、带页标记 |
@@ -107,6 +110,41 @@ deliverable stage: it sets finished text in the firm's form and adds nothing to 
 解读性阶段——重译、摘要、综合研判、文稿——由 agent 对文档执行，而非固定脚本驱动；
 每一步都留下带时间戳的工件。排版（`render_pdf.py`）是唯一确定性的、脚本驱动的交付阶段：
 把已成型的文本赋予本机构的形态，不向其增添任何东西。
+
+---
+
+## Workflow prompts | 工作流提示
+
+[`vd-research-workflow-prompts.md`](vd-research-workflow-prompts.md) is the
+operator layer for recurring runs. Skills retain stable methods; this file binds
+them — and project-specific production contracts — to paths, dates, review order,
+and release checks. It does not replace or duplicate a skill.
+[`vd-research-workflow-prompts.md`](vd-research-workflow-prompts.md) 是重复任务的
+调用层。Skill 保存稳定方法；本文件把这些方法及项目专属生产契约绑定到路径、日期、复核
+顺序与交付检查，既不替代 skill，也不复制其规则。
+
+Every prompt stores equivalent English-first / Chinese-second alternatives in
+collapsible blocks. Expand and run one language block per task, never both.
+每条提示均以可折叠的“英文在前、中文在后”等价版本保存；每次任务只展开并运行一种语言，
+不得同时发送两块。
+
+| Group · 组 | Stage · 阶段 | Gate · 闸门 |
+|---|---|---|
+| A | report ingest · 研报入库 | source ↔ bilingual transcript ↔ summary, strict 1:1:1 + independent visual audit · 原件 ↔ 双语稿 ↔ 摘要，严格 1:1:1 并独立视觉复核 |
+| B | synthesis + public essay · 综合研判与文稿 | B1 produces both; B2/B3 read complete history but revise only today's public essay · B1 生成两项产物；B2/B3 全量阅读历史，但只修改当日 public-essay |
+| C | public-essay header image · 文稿头图 | latest essay → 21:9 image in `figures/` → actual-image inspection · 最新文稿 → `figures/` 中 21:9 头图 → 实图验收 |
+
+Group A runs `production → content-alignment check → independent visual audit`.
+In Group B, B1 produces both artifacts; B2 checks only today's public essay, and
+B3 audits bias only in that essay. Group C generates, inspects, and repairs in one pass.
+A 组执行“制作 → 内容对齐检验 → 独立视觉验收”。B 组由 B1 生成两项产物，B2 只检查当日
+public-essay，B3 只审计该文稿的偏差。C 组在一轮中完成生成、检查与修复。
+
+For a stronger independence boundary, run A3 and B3 in a fresh agent task over
+the saved artifacts. If they remain in one task, rebuild the checklist or daily
+view from files; do not inherit the prior conversational verdict.
+如需更强的独立性边界，在新 Agent 任务中对落盘工件运行 A3 与 B3。若仍在同一任务中执行，
+须从文件重建验收清单或当日判断，不得继承前轮对话结论。
 
 ---
 
