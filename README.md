@@ -170,10 +170,10 @@ UTF-8, no BOM. · UTF-8，无 BOM。
 
 ## License | 许可
 
-Code under `scripts/` is MIT. Source PDFs, transcripts, and summaries remain the
+Code under `scripts/` is licensed under [MITNC-1.0](LICENSE). Source PDFs, transcripts, and summaries remain the
 property of their original issuers; this repository is a private research
 workspace, not a redistribution channel.
-`scripts/` 下代码采用 MIT。原始 PDF、文稿与摘要的版权归各自原始发行方；本仓库为
+`scripts/` 下代码采用 [MITNC-1.0](LICENSE)。原始 PDF、文稿与摘要的版权归各自原始发行方；本仓库为
 私人研究工作区，非再分发渠道。
 
 ---

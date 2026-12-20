@@ -213,10 +213,10 @@ UTF-8, no BOM. · UTF-8，无 BOM。
 
 ## License | 许可
 
-Repository-authored skill instructions and documentation are MIT (see
-`LICENSE`). Referenced source materials and third-party marks remain with their
+Original skill instructions and documentation use [MITNC-1.0](LICENSE).
+Referenced source materials and third-party marks remain with their
 respective owners.
-本仓库原创的 skill 指令与文档采用 MIT（见 `LICENSE`）；被引用的来源材料与第三方标识仍归
+本仓库原创的 skill 指令与文档采用 [MITNC-1.0](LICENSE)；被引用的来源材料与第三方标识仍归
 各自权利人所有。
 
 ---
